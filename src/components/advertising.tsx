@@ -39,25 +39,21 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
   const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
   const [choice, setChoice] = useState<boolean | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(true);
-  const [hasRailSpace, setHasRailSpace] = useState(false);
+  const [viewport, setViewport] = useState<{ compact: boolean; rails: boolean } | null>(null);
 
   useEffect(() => {
-    if (!sideRails) return;
-    const media = window.matchMedia("(min-width: 1980px)");
-    const update = () => setHasRailSpace(media.matches);
+    const compact = window.matchMedia("(max-width: 1199px)");
+    const rails = window.matchMedia("(min-width: 1980px)");
+    const update = () => setViewport({ compact: compact.matches, rails: sideRails && rails.matches });
     const timer = window.setTimeout(update, 0);
-    media.addEventListener("change", update);
-    return () => { window.clearTimeout(timer); media.removeEventListener("change", update); };
+    compact.addEventListener("change", update);
+    rails.addEventListener("change", update);
+    return () => {
+      window.clearTimeout(timer);
+      compact.removeEventListener("change", update);
+      rails.removeEventListener("change", update);
+    };
   }, [sideRails]);
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const update = () => setIsNarrow(media.matches);
-    const timer = window.setTimeout(update, 0);
-    media.addEventListener("change", update);
-    return () => { window.clearTimeout(timer); media.removeEventListener("change", update); };
-  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -71,6 +67,8 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
     return () => window.clearTimeout(timer);
   }, []);
 
+  const isNarrow = viewport?.compact ?? true;
+  const hasRailSpace = viewport?.rails ?? false;
   const selectedFormat = format === "responsive" ? (isNarrow ? "320x50" : "728x90") : format;
 
   if (!copy) return null;
@@ -92,8 +90,15 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
           style={{ position: "absolute", top: 96, [side]: "calc((100% - 1600px) / 2 - 176px)", border: 0, width: 160, height: 600 }}
         />
       ))}
-      {choice === true && (
-        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "0.75rem auto", padding: "0 0.75rem" }} aria-label={copy.ad}>
+      {choice === true && viewport && (
+        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "0.75rem auto", padding: 0, boxSizing: "border-box" }} aria-label={copy.ad}>
+          <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.ad}</p>
+          <iframe
+            title={`eBay Partner Network · ${copy.ad}`}
+            sandbox="allow-scripts"
+            srcDoc={ebayDocument(isNarrow)}
+            style={{ border: 0, width: isNarrow ? 300 : 900, height: isNarrow ? 250 : 220, maxWidth: "100%" }}
+          />
           {(!sideRails || !hasRailSpace) && (selectedFormat === "native" ? (
             <iframe
               title={`Adsterra · ${copy.ad}`}
@@ -110,13 +115,6 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
               style={{ border: 0, width: config[selectedFormat].width, height: config[selectedFormat].height, maxWidth: "100%" }}
             />
           ))}
-          <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.ad}</p>
-          <iframe
-            title={`eBay Partner Network · ${copy.ad}`}
-            sandbox="allow-scripts"
-            srcDoc={ebayDocument(isNarrow)}
-            style={{ border: 0, width: isNarrow ? 300 : 900, height: isNarrow ? 250 : 220, maxWidth: "100%" }}
-          />
         </aside>
       )}
 
