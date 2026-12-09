@@ -487,14 +487,12 @@ test("localized privacy pages have canonical, hreflang, and provider privacy lin
   assert.match(privacyCopy, /Google Analytics 4/);
   assert.match(adConsentCopy, /Adsterra/);
   assert.match(adConsentCopy, /eBay Partner Network/);
-  assert.match(advertising, /localStorage\.setItem\(STORAGE_KEY/);
 });
 
-test("shared analytics retains GA4 while network tags use the consent component", () => {
+test("shared analytics retains GA4 while advertising is paused", () => {
   assert.doesNotMatch(analytics, /adsbygoogle|google-adsense/);
-  assert.match(advertising, /choice !== true/);
-  assert.match(advertising, /epnt\.ebay\.com/);
-  assert.match(advertising, /bauval\.org/);
+  assert.doesNotMatch(advertising, /epnt\.ebay\.com|bauval\.org/);
+  assert.match(advertising, /return null/);
   assert.equal((layout.match(/<Analytics\s*\/>/g) ?? []).length, 1);
   assert.equal((rootLayout.match(/<Analytics\s*\/>/g) ?? []).length, 1);
 });
