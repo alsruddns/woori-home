@@ -11,7 +11,7 @@ import { Advertising } from "@/components/advertising";
 export default function PortalFooter({ locale }: { locale: Locale }) {
   const copy = messages[locale];
   const familyCopy = familySitesCopy[locale];
-  return <><Advertising locale={locale} format="native" /><footer className="site-footer">
+  return <><Advertising locale={locale} /><footer className="site-footer">
     <div className="footer-main section-wrap">
       <div><a className="brand footer-brand" href={`/${locale}`} aria-label={familyContactCopy[locale].logoLabel}><Image className="brand-logo" src="/_assets/portal/woori-logo.png" alt="" width={419} height={99} /></a><p>{copy.footer}</p></div>
       <div className="footer-services">

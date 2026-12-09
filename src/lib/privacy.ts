@@ -105,9 +105,9 @@ export function getPrivacyContent(locale: Locale): PrivacyCopy {
   const sections = [...content.sections];
   if (sections.length > 7) {
     sections[2] = { title: `3. ${ad.ad}`, body: ad.body };
-    sections[3] = { title: `4. ${ad.cookiesTitle}`, body: ad.cookiesBody };
+    sections[3] = { title: `4. ${ad.ad}`, body: ad.affiliate };
     sections[4] = { title: `5. ${ad.privacy}`, body: ad.thirdPartyBody };
-    sections[7] = { title: `8. ${ad.manage}`, body: ad.choicesBody };
+    sections[7] = { title: `8. ${ad.privacy}`, body: locale === "th" ? "คุณสามารถลบคุกกี้ของบุคคลที่สามได้ในการตั้งค่าเบราว์เซอร์" : ad.cookiesBody.match(/[^.!。।]+[.!。।]?$/u)?.[0].trim() ?? ad.body };
   }
   return { ...content, intro: ad.scopeIntro, sections };
 }
