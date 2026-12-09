@@ -22,7 +22,7 @@ export function PlatformLayout({ locale, children }: { locale: Locale; children:
     </header>
     <div className="platform-frame">
       <PlatformSidebar locale={locale} />
-      <main className="platform-main">{children}<Advertising locale={locale} format="native" /><footer className="platform-footer"><nav aria-label={copy.siteLabel}><Link href={`/${locale}/about`}>{copy.categories[7]}</Link><Link href={`/${locale}/privacy`}>{privacyContent[locale]!.title}</Link><Link href={`/${locale}/terms`}>{termsContent[locale]!.terms}</Link><ContactDialog locale={locale} /></nav></footer></main>
+      <main className="platform-main"><Advertising locale={locale} format="native" sideRails />{children}<footer className="platform-footer"><nav aria-label={copy.siteLabel}><Link href={`/${locale}/about`}>{copy.categories[7]}</Link><Link href={`/${locale}/privacy`}>{privacyContent[locale]!.title}</Link><Link href={`/${locale}/terms`}>{termsContent[locale]!.terms}</Link><ContactDialog locale={locale} /></nav></footer></main>
     </div>
   </div>;
 }

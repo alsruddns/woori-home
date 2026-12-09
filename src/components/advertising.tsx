@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { adConsentCopy, isAdConsentLocale } from "@/lib/ad-consent-copy";
 
 type AdsterraFormat = "native" | "320x50" | "160x600" | "300x250" | "728x90" | "responsive";
-type Props = { locale: string; format?: AdsterraFormat };
+type Props = { locale: string; format?: AdsterraFormat; sideRails?: boolean };
 const STORAGE_KEY = "woori.today.ad-consent.v1";
 const config: Record<Exclude<AdsterraFormat, "native" | "responsive">, { key: string; width: number; height: number }> = {
   "320x50": { key: "5c99afad5b4fec7b886ae9536653820b", width: 320, height: 50 },
@@ -35,11 +35,21 @@ function ebayDocument(isNarrow: boolean) {
   </body></html>`;
 }
 
-export function Advertising({ locale, format = "native" }: Props) {
+export function Advertising({ locale, format = "native", sideRails = false }: Props) {
   const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
   const [choice, setChoice] = useState<boolean | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [isNarrow, setIsNarrow] = useState(true);
+  const [hasRailSpace, setHasRailSpace] = useState(false);
+
+  useEffect(() => {
+    if (!sideRails) return;
+    const media = window.matchMedia("(min-width: 1980px)");
+    const update = () => setHasRailSpace(media.matches);
+    const timer = window.setTimeout(update, 0);
+    media.addEventListener("change", update);
+    return () => { window.clearTimeout(timer); media.removeEventListener("change", update); };
+  }, [sideRails]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -73,9 +83,18 @@ export function Advertising({ locale, format = "native" }: Props) {
 
   return (
     <>
+      {choice === true && sideRails && hasRailSpace && (["left", "right"] as const).map((side) => (
+        <iframe
+          key={side}
+          title={`Adsterra · ${copy.ad}`}
+          sandbox="allow-scripts"
+          srcDoc={adsterraDocument(config["160x600"])}
+          style={{ position: "absolute", top: 96, [side]: "calc((100% - 1600px) / 2 - 176px)", border: 0, width: 160, height: 600 }}
+        />
+      ))}
       {choice === true && (
-        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "2rem auto", padding: "0 0.75rem" }} aria-label={copy.ad}>
-          {selectedFormat === "native" ? (
+        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "0.75rem auto", padding: "0 0.75rem" }} aria-label={copy.ad}>
+          {(!sideRails || !hasRailSpace) && (selectedFormat === "native" ? (
             <iframe
               title={`Adsterra · ${copy.ad}`}
               sandbox="allow-scripts"
@@ -90,9 +109,8 @@ export function Advertising({ locale, format = "native" }: Props) {
               srcDoc={adsterraDocument(config[selectedFormat])}
               style={{ border: 0, width: config[selectedFormat].width, height: config[selectedFormat].height, maxWidth: "100%" }}
             />
-          )}
+          ))}
           <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.ad}</p>
-          <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.affiliate}</p>
           <iframe
             title={`eBay Partner Network · ${copy.ad}`}
             sandbox="allow-scripts"
