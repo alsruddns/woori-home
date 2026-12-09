@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { alternates, isLocale, origin, ogLocaleFor } from "@/lib/site";
-import { privacyContent } from "@/lib/privacy";
-import { googleAdsSettings } from "@/lib/legal-translations";
+import { getPrivacyContent } from "@/lib/privacy";
+import { isAdConsentLocale } from "@/lib/ad-consent-copy";
 import { familySiteHref } from "@/lib/family-sites";
 import PortalHeader from "../portal-header";
 import PortalFooter from "../portal-footer";
@@ -14,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const content = privacyContent[locale]!;
+  const content = getPrivacyContent(locale);
   const canonical = `${origin}/${locale}/privacy`;
 
   return {
@@ -40,7 +40,7 @@ export default async function PrivacyPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const copy = privacyContent[locale]!;
+  const copy = getPrivacyContent(locale);
 
   return (
     <>
@@ -57,9 +57,8 @@ export default async function PrivacyPage({
             <section className="legal-section" key={section.title}>
               <h2>{section.title}</h2>
               <p>{section.body}</p>
-              {index === 4 && (
-                <p className="legal-links"><a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{copy.googleLabel}</a><a href="https://myadcenter.google.com/" target="_blank" rel="noreferrer">{googleAdsSettings[locale]}</a></p>
-              )}
+              {index === 1 && <p className="legal-links"><a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{copy.googleLabel}</a></p>}
+              {index === 4 && isAdConsentLocale(locale) && <p className="legal-links"><a href="https://adsterra.com/privacy-policy-managed" target="_blank" rel="noreferrer">Adsterra</a><a href="https://partnernetwork.ebay.com/page/network-agreement" target="_blank" rel="noreferrer">eBay Partner Network</a></p>}
               {index === 5 && <p className="legal-links"><a href={`${familySiteHref(locale, "moneyBook")}/privacy`}>{copy.moneyLabel}</a></p>}
             </section>
           ))}

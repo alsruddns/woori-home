@@ -29,13 +29,7 @@ test("Dataset schema rejects short descriptions, invalid URLs, and invalid names
   assert.throws(() => validateDatasetSchema({ ...base, description: "x".repeat(5001) }), /50 to 5000/);
 });
 
-test("public ads.txt keeps the same publisher account as the AdSense client", async () => {
-  const [adsText, analytics] = await Promise.all([
-    readFile(new URL("../public/ads.txt", import.meta.url), "utf8"),
-    readFile(new URL("../src/app/analytics.tsx", import.meta.url), "utf8"),
-  ]);
-  const adsPublisher = adsText.match(/^google\.com, (pub-\d+), DIRECT, f08c47fec0942fa0$/m)?.[1];
-  const clientPublisher = analytics.match(/ca-(pub-\d+)/)?.[1];
-  assert.ok(adsPublisher, "ads.txt must contain the authorized Google seller line");
-  assert.equal(adsPublisher, clientPublisher);
+test("public ads.txt no longer authorizes the retired AdSense account", async () => {
+  const adsText = await readFile(new URL("../public/ads.txt", import.meta.url), "utf8");
+  assert.doesNotMatch(adsText, /^google\.com, pub-\d+, DIRECT, f08c47fec0942fa0$/m);
 });

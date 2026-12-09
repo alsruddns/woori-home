@@ -39,6 +39,8 @@ const contactDialog = await readFile(new URL("../src/app/(locale)/[locale]/conta
 const familyContact = await readFile(new URL("../src/lib/family-contact.ts", import.meta.url), "utf8");
 const privacyCopy = await readFile(new URL("../src/lib/privacy.ts", import.meta.url), "utf8");
 const analytics = await readFile(new URL("../src/app/analytics.tsx", import.meta.url), "utf8");
+const advertising = await readFile(new URL("../src/components/advertising.tsx", import.meta.url), "utf8");
+const adConsentCopy = await readFile(new URL("../src/lib/ad-consent-copy.ts", import.meta.url), "utf8");
 const require = createRequire(import.meta.url);
 const ts = require("typescript");
 require.extensions[".ts"] = (module, filename) => {
@@ -475,22 +477,24 @@ test("portal sitemap contains locale home and privacy pages with matching altern
   assert.doesNotMatch(sitemap, /money|calculators|tools|docs|quiz/);
 });
 
-test("localized privacy pages have canonical, hreflang, content, and MoneyBook policy links", () => {
+test("localized privacy pages have canonical, hreflang, and provider privacy links", () => {
   for (const locale of ["ko", "en", "ja", "zh"]) assert.match(privacyCopy, new RegExp(`\\b${locale}: \\{`));
   assert.match(privacyPage, /canonical, languages: alternates\("\/privacy"\)\.languages/);
   assert.match(privacyPage, /familySiteHref\(locale, "moneyBook"\)\}\/privacy/);
-  assert.match(privacyCopy, /Consent Mode/);
+  assert.match(privacyPage, /getPrivacyContent\(locale\)/);
+  assert.match(privacyPage, /adsterra\.com\/privacy-policy-managed/);
+  assert.match(privacyPage, /partnernetwork\.ebay\.com\/page\/network-agreement/);
   assert.match(privacyCopy, /Google Analytics 4/);
-  assert.match(privacyCopy, /Google AdSense/);
+  assert.match(adConsentCopy, /Adsterra/);
+  assert.match(adConsentCopy, /eBay Partner Network/);
+  assert.match(advertising, /localStorage\.setItem\(STORAGE_KEY/);
 });
 
-test("shared analytics gates AdSense when disabled and retains GA4 on each root layout", () => {
-  assert.match(analytics, /NEXT_PUBLIC_ADS_ENABLED === "true"/);
-  assert.match(analytics, /ADS_ENABLED \? <Script/);
-  assert.match(analytics, /id="google-adsense"/);
-  assert.ok(analytics.includes("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8033378933696766"));
-  assert.match(analytics, /crossOrigin="anonymous"/);
-  assert.equal((analytics.match(/id="google-adsense"/g) ?? []).length, 1);
+test("shared analytics retains GA4 while network tags use the consent component", () => {
+  assert.doesNotMatch(analytics, /adsbygoogle|google-adsense/);
+  assert.match(advertising, /choice !== true/);
+  assert.match(advertising, /epnt\.ebay\.com/);
+  assert.match(advertising, /bauval\.org/);
   assert.equal((layout.match(/<Analytics\s*\/>/g) ?? []).length, 1);
   assert.equal((rootLayout.match(/<Analytics\s*\/>/g) ?? []).length, 1);
 });
