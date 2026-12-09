@@ -13,6 +13,14 @@ const config: Record<Exclude<AdsterraFormat, "native" | "responsive">, { key: st
   "728x90": { key: "85bc52915ee337b4c16b98efeed7c609", width: 728, height: 90 },
 };
 
+function adsterraDocument(unit: { key: string; width: number; height: number }) {
+  const options = { ...unit, format: "iframe", params: {} };
+  return `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">
+    <script>window.atOptions = ${JSON.stringify(options)};</script>
+    <script data-cfasync="false" src="https://bauval.org/22/${unit.key}"></script>
+  </body></html>`;
+}
+
 export function Advertising({ locale, format = "native" }: Props) {
   const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
   const [choice, setChoice] = useState<boolean | null>(null);
@@ -31,13 +39,15 @@ export function Advertising({ locale, format = "native" }: Props) {
     const timer = window.setTimeout(() => {
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (saved === "allow" || saved === "deny") setChoice(saved === "allow");
+        setChoice(saved !== "deny");
       } catch {
         setChoice(false);
       }
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  const selectedFormat = format === "responsive" ? (isNarrow ? "320x50" : "728x90") : format;
 
   useEffect(() => {
     if (!copy || choice !== true) return;
@@ -53,17 +63,8 @@ export function Advertising({ locale, format = "native" }: Props) {
       scripts.push(script);
     };
 
-    const selectedFormat = format === "responsive" ? (isNarrow ? "320x50" : "728x90") : format;
     if (selectedFormat === "native") {
-      addScript("https://bauval.org/21/393c396c65e1603e9e1b5df41f151b61", "adsterra-native-banner", { "data-cfasync": "false", fetchpriority: "high" });
-    } else {
-      const unit = config[selectedFormat];
-      const options = document.createElement("script");
-      options.id = `adsterra-options-${unit.key}`;
-      options.text = `atOptions = { key: '${unit.key}', format: 'iframe', height: ${unit.height}, width: ${unit.width}, params: {} };`;
-      document.body.appendChild(options);
-      scripts.push(options);
-      addScript(`https://bauval.org/22/${unit.key}`, `adsterra-banner-${unit.key}`, { "data-cfasync": "false" });
+      addScript("https://bauval.org/21/393c396c65e1603e9e1b5df41f151b61", "adsterra-native-banner", { "data-cfasync": "false" });
     }
     addScript("https://epnt.ebay.com/static/epn-smart-tools.js", "ebay-epn-smart-tools");
 
@@ -74,7 +75,7 @@ export function Advertising({ locale, format = "native" }: Props) {
         if (frame.src.includes("bauval.org") || frame.src.includes("ebay")) frame.remove();
       });
     };
-  }, [choice, copy, format, isNarrow]);
+  }, [choice, copy, selectedFormat, isNarrow]);
 
   if (!copy) return null;
 
@@ -89,25 +90,22 @@ export function Advertising({ locale, format = "native" }: Props) {
     <>
       {choice === true && (
         <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "2rem auto", padding: "0 0.75rem" }} aria-label={copy.ad}>
-          <style>{".epn-mobile{display:none!important}@media(max-width:767px){.epn-desktop{display:none!important}.epn-mobile{display:flex!important}}"}</style>
-          {format === "native" ? <div id="container-393c396c65e1603e9e1b5df41f151b61" className="w-full" style={{ width: "100%" }} /> : (() => { const selectedFormat = format === "responsive" ? (isNarrow ? "320x50" : "728x90") : format; return <div id={`container-${config[selectedFormat].key}`} className="mx-auto max-w-full" style={{ width: config[selectedFormat].width, maxWidth: "100%", minHeight: config[selectedFormat].height }} />; })()}
+          {selectedFormat === "native" ? (
+            <div id="container-393c396c65e1603e9e1b5df41f151b61" style={{ width: "100%" }} />
+          ) : (
+            <iframe
+              key={selectedFormat}
+              title={`Adsterra · ${copy.ad}`}
+              sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+              srcDoc={adsterraDocument(config[selectedFormat])}
+              style={{ border: 0, width: config[selectedFormat].width, height: config[selectedFormat].height, maxWidth: "100%" }}
+            />
+          )}
           <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.ad}</p>
           <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.affiliate}</p>
-          <div className="epn-desktop hidden w-full max-w-[900px] justify-center md:flex" style={{ display: "flex", width: "100%", maxWidth: "900px", justifyContent: "center" }}><ins className="epn-placement" data-config-id="0017039e9409526e23797c75" /></div>
-          <div className="epn-mobile flex w-[300px] max-w-full justify-center md:hidden" style={{ display: "none", width: "300px", maxWidth: "100%", justifyContent: "center" }}><ins className="epn-placement" data-config-id="001703c5f3b254566c8e0f4b" /></div>
+          <ins key={isNarrow ? "mobile" : "desktop"} className="epn-placement" data-config-id={isNarrow ? "001703c5f3b254566c8e0f4b" : "0017039e9409526e23797c75"} />
         </aside>
       )}
-
-      {choice === null && <div className="mx-auto my-6 w-[min(94%,760px)] rounded-xl border border-gray-300 bg-white p-5 text-gray-900 shadow-lg" style={{ position: "fixed", zIndex: 1000, left: "3%", right: "3%", bottom: "4.5rem", maxHeight: "80vh", overflow: "auto", width: "94%", maxWidth: "760px", margin: "1.5rem auto", border: "1px solid #aab2bd", borderRadius: "0.75rem", background: "#fff", color: "#111827", padding: "1.25rem", boxShadow: "0 8px 30px #0004" }} role="region" aria-labelledby="ad-consent-title">
-        <h2 id="ad-consent-title" className="mb-2 text-lg font-semibold">{copy.title}</h2>
-        <p className="mb-4 text-sm leading-6">{copy.body}</p>
-        <div className="flex flex-wrap gap-3">
-          <button type="button" onClick={() => saveChoice(true)} className="rounded-md bg-blue-700 px-4 py-2 font-medium text-white" style={{ border: 0, borderRadius: "0.375rem", background: "#1d4ed8", color: "white", padding: "0.6rem 1rem", fontWeight: 600 }}>{copy.accept}</button>
-          <button type="button" onClick={() => saveChoice(false)} className="rounded-md border border-gray-500 px-4 py-2 font-medium" style={{ border: "1px solid #6b7280", borderRadius: "0.375rem", background: "white", color: "#111827", padding: "0.6rem 1rem", fontWeight: 600 }}>{copy.reject}</button>
-          <a className="self-center underline" href={`/${locale}/privacy`}>{copy.privacy}</a>
-        </div>
-        <p className="mt-3 text-xs leading-5">{copy.thirdPartyBody} <a href="https://adsterra.com/privacy-policy-managed" target="_blank" rel="noreferrer">Adsterra</a> · <a href="https://partnernetwork.ebay.com/page/network-agreement" target="_blank" rel="noreferrer">eBay Partner Network</a></p>
-      </div>}
 
       <div className="mx-auto my-3 flex max-w-[960px] justify-end px-3" style={{ position: "fixed", zIndex: 999, right: "0.75rem", bottom: "0.5rem" }}>
         <button type="button" onClick={() => setShowSettings((value) => !value)} className="rounded border border-current px-3 py-1 text-sm" style={{ border: "1px solid #6b7280", borderRadius: "0.375rem", background: "white", color: "#111827", padding: "0.35rem 0.75rem", fontSize: "0.875rem" }}>{copy.manage}</button>
