@@ -39,18 +39,21 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
   const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
   const [choice, setChoice] = useState<boolean | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [viewport, setViewport] = useState<{ compact: boolean; rails: boolean } | null>(null);
+  const [viewport, setViewport] = useState<{ compact: boolean; mobile: boolean; rails: boolean } | null>(null);
 
   useEffect(() => {
     const compact = window.matchMedia("(max-width: 1199px)");
+    const mobile = window.matchMedia("(max-width: 767px)");
     const rails = window.matchMedia("(min-width: 1980px)");
-    const update = () => setViewport({ compact: compact.matches, rails: sideRails && rails.matches });
+    const update = () => setViewport({ compact: compact.matches, mobile: mobile.matches, rails: sideRails && rails.matches });
     const timer = window.setTimeout(update, 0);
     compact.addEventListener("change", update);
+    mobile.addEventListener("change", update);
     rails.addEventListener("change", update);
     return () => {
       window.clearTimeout(timer);
       compact.removeEventListener("change", update);
+      mobile.removeEventListener("change", update);
       rails.removeEventListener("change", update);
     };
   }, [sideRails]);
@@ -69,7 +72,11 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
 
   const isNarrow = viewport?.compact ?? true;
   const hasRailSpace = viewport?.rails ?? false;
-  const selectedFormat = format === "responsive" ? (isNarrow ? "320x50" : "728x90") : format;
+  const selectedFormat = viewport?.mobile
+    ? "320x50"
+    : format === "responsive"
+      ? (isNarrow ? "320x50" : "728x90")
+      : format;
 
   if (!copy) return null;
 
@@ -91,7 +98,7 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
         />
       ))}
       {choice === true && viewport && (
-        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "0.75rem auto", padding: 0, boxSizing: "border-box" }} aria-label={copy.ad}>
+        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "0.75rem auto", padding: 0, boxSizing: "border-box", minWidth: 0, overflow: "hidden" }} aria-label={copy.ad}>
           <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.ad}</p>
           <iframe
             title={`eBay Partner Network · ${copy.ad}`}
