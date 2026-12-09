@@ -1,9 +1,114 @@
-type Props = {
-  locale: string;
-  format?: "native" | "320x50" | "160x600" | "300x250" | "728x90" | "responsive";
+"use client";
+
+import { useEffect, useState } from "react";
+import { adConsentCopy, isAdConsentLocale } from "@/lib/ad-consent-copy";
+
+type AdsterraFormat = "native" | "320x50" | "160x600" | "300x250" | "728x90" | "responsive";
+type Props = { locale: string; format?: AdsterraFormat };
+const STORAGE_KEY = "woori.today.ad-consent.v1";
+const config: Record<Exclude<AdsterraFormat, "native" | "responsive">, { key: string; width: number; height: number }> = {
+  "320x50": { key: "5c99afad5b4fec7b886ae9536653820b", width: 320, height: 50 },
+  "160x600": { key: "7cd2af2a8c33a7b316e09ee9c24ae1b8", width: 160, height: 600 },
+  "300x250": { key: "8b049623042fa710bd2366b3e480ab44", width: 300, height: 250 },
+  "728x90": { key: "85bc52915ee337b4c16b98efeed7c609", width: 728, height: 90 },
 };
 
-// Third-party placements are paused while unexpected navigation is investigated.
-export function Advertising(_props: Props) {
-  return null;
+function adsterraDocument(unit: { key: string; width: number; height: number }) {
+  const options = { ...unit, format: "iframe", params: {} };
+  return `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">
+    <script>window.atOptions = ${JSON.stringify(options)};</script>
+    <script data-cfasync="false" src="https://bauval.org/22/${unit.key}"></script>
+  </body></html>`;
+}
+
+const nativeDocument = `<!doctype html><html><body style="margin:0">
+  <div id="container-393c396c65e1603e9e1b5df41f151b61"></div>
+  <script async data-cfasync="false" src="https://bauval.org/21/393c396c65e1603e9e1b5df41f151b61"></script>
+</body></html>`;
+
+function ebayDocument(isNarrow: boolean) {
+  const placement = isNarrow ? "001703c5f3b254566c8e0f4b" : "0017039e9409526e23797c75";
+  return `<!doctype html><html><head>
+    <script async src="https://epnt.ebay.com/static/epn-smart-tools.js"></script>
+  </head><body style="margin:0">
+    <ins class="epn-placement" data-config-id="${placement}"></ins>
+  </body></html>`;
+}
+
+export function Advertising({ locale, format = "native" }: Props) {
+  const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(true);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsNarrow(media.matches);
+    const timer = window.setTimeout(update, 0);
+    media.addEventListener("change", update);
+    return () => { window.clearTimeout(timer); media.removeEventListener("change", update); };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        setChoice(saved !== "deny");
+      } catch {
+        setChoice(false);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const selectedFormat = format === "responsive" ? (isNarrow ? "320x50" : "728x90") : format;
+
+  if (!copy) return null;
+
+  const saveChoice = (allow: boolean) => {
+    try { window.localStorage.setItem(STORAGE_KEY, allow ? "allow" : "deny"); } catch { /* Session remains denied if storage is unavailable. */ }
+    setChoice(allow);
+    setShowSettings(false);
+  };
+
+  return (
+    <>
+      {choice === true && (
+        <aside className="mx-auto my-8 flex w-full max-w-[960px] flex-col items-center gap-3 px-3" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.75rem", width: "100%", maxWidth: "960px", margin: "2rem auto", padding: "0 0.75rem" }} aria-label={copy.ad}>
+          {selectedFormat === "native" ? (
+            <iframe
+              title={`Adsterra · ${copy.ad}`}
+              sandbox="allow-scripts"
+              srcDoc={nativeDocument}
+              style={{ border: 0, width: "100%", height: 250 }}
+            />
+          ) : (
+            <iframe
+              key={selectedFormat}
+              title={`Adsterra · ${copy.ad}`}
+              sandbox="allow-scripts"
+              srcDoc={adsterraDocument(config[selectedFormat])}
+              style={{ border: 0, width: config[selectedFormat].width, height: config[selectedFormat].height, maxWidth: "100%" }}
+            />
+          )}
+          <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.ad}</p>
+          <p className="text-center text-xs" style={{ margin: 0, textAlign: "center", fontSize: "0.75rem" }}>{copy.affiliate}</p>
+          <iframe
+            title={`eBay Partner Network · ${copy.ad}`}
+            sandbox="allow-scripts"
+            srcDoc={ebayDocument(isNarrow)}
+            style={{ border: 0, width: isNarrow ? 300 : 900, height: isNarrow ? 250 : 220, maxWidth: "100%" }}
+          />
+        </aside>
+      )}
+
+      <div className="mx-auto my-3 flex max-w-[960px] justify-end px-3" style={{ position: "fixed", zIndex: 999, right: "0.75rem", bottom: "0.5rem" }}>
+        <button type="button" onClick={() => setShowSettings((value) => !value)} className="rounded border border-current px-3 py-1 text-sm" style={{ border: "1px solid #6b7280", borderRadius: "0.375rem", background: "white", color: "#111827", padding: "0.35rem 0.75rem", fontSize: "0.875rem" }}>{copy.manage}</button>
+      </div>
+      {showSettings && <section className="mx-auto my-3 w-[min(94%,760px)] rounded-lg border border-gray-300 bg-white p-4 text-sm text-gray-900 shadow" style={{ position: "fixed", zIndex: 1000, right: "0.75rem", bottom: "3.5rem", maxWidth: "min(94vw, 760px)", width: "min(94vw, 760px)", border: "1px solid #aab2bd", borderRadius: "0.6rem", background: "#fff", color: "#111827", padding: "1rem", boxShadow: "0 8px 30px #0004" }} aria-label={copy.cookiesTitle}>
+        <h2 className="font-semibold">{copy.cookiesTitle}</h2><p className="my-2 leading-6">{copy.cookiesBody}</p>
+        <div className="flex flex-wrap gap-3"><button type="button" onClick={() => saveChoice(true)} className="rounded bg-blue-700 px-3 py-2 text-white">{copy.accept}</button><button type="button" onClick={() => saveChoice(false)} className="rounded border border-gray-500 px-3 py-2">{copy.reject}</button></div>
+      </section>}
+    </>
+  );
 }
