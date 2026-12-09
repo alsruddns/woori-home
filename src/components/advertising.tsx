@@ -30,7 +30,9 @@ const nativeDocument = `<!doctype html><html><head>${frameHead}</head><body>
   <script async data-cfasync="false" src="https://bauval.org/21/393c396c65e1603e9e1b5df41f151b61"></script>
 </body></html>`;
 
-function ebayDocument(isNarrow: boolean, side = false) {
+type SideBannerSize = { width: number; height: number };
+
+function ebayDocument(isNarrow: boolean, side?: SideBannerSize) {
   const placement = side
     ? "001751c43077706ba58761c2"
     : isNarrow
@@ -40,7 +42,7 @@ function ebayDocument(isNarrow: boolean, side = false) {
   return `<!doctype html><html><head>${frameHead}
     <script async src="https://epnt.ebay.com/static/epn-smart-tools.js"></script>
   </head><body>
-    ${side ? `<div style="width:300px;height:600px">${unit}</div>` : unit}
+    ${side ? `<div style="width:${side.width}px;height:${side.height}px">${unit}</div>` : unit}
   </body></html>`;
 }
 
@@ -48,25 +50,39 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
   const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
   const [choice, setChoice] = useState<boolean | null>(null);
   const [showSettings, setShowSettings] = useState(false);
-  const [viewport, setViewport] = useState<{ compact: boolean; mobile: boolean; rails: boolean; ebayRail: boolean } | null>(null);
+  const [viewport, setViewport] = useState<{ compact: boolean; mobile: boolean; rails: boolean; ebayRail: SideBannerSize | null } | null>(null);
 
   useEffect(() => {
     const compact = window.matchMedia("(max-width: 1199px)");
     const mobile = window.matchMedia("(max-width: 767px)");
     const rails = window.matchMedia("(min-width: 1980px)");
     const ebayRail = window.matchMedia("(min-width: 2260px)");
-    const update = () => setViewport({ compact: compact.matches, mobile: mobile.matches, rails: sideRails && rails.matches, ebayRail: sideRails && ebayRail.matches });
+    const ebayRailWide = window.matchMedia("(min-width: 2380px)");
+    const ebayRailExtraWide = window.matchMedia("(min-width: 2500px)");
+    const update = () => {
+      let sideBanner: SideBannerSize | null = null;
+      if (sideRails && ebayRail.matches) {
+        sideBanner = { width: 300, height: 600 };
+        if (ebayRailWide.matches) sideBanner = { width: 360, height: 660 };
+        if (ebayRailExtraWide.matches) sideBanner = { width: 420, height: 720 };
+      }
+      setViewport({ compact: compact.matches, mobile: mobile.matches, rails: sideRails && rails.matches, ebayRail: sideBanner });
+    };
     const timer = window.setTimeout(update, 0);
     compact.addEventListener("change", update);
     mobile.addEventListener("change", update);
     rails.addEventListener("change", update);
     ebayRail.addEventListener("change", update);
+    ebayRailWide.addEventListener("change", update);
+    ebayRailExtraWide.addEventListener("change", update);
     return () => {
       window.clearTimeout(timer);
       compact.removeEventListener("change", update);
       mobile.removeEventListener("change", update);
       rails.removeEventListener("change", update);
       ebayRail.removeEventListener("change", update);
+      ebayRailWide.removeEventListener("change", update);
+      ebayRailExtraWide.removeEventListener("change", update);
     };
   }, [sideRails]);
 
@@ -109,13 +125,13 @@ export function Advertising({ locale, format = "native", sideRails = false }: Pr
         />
       )}
       {choice === true && viewport?.ebayRail && (
-        <aside aria-label={`eBay Partner Network · ${copy.ad}`} style={{ position: "absolute", top: 96, right: "calc((100% - 1600px) / 2 - 316px)", width: 300 }}>
+        <aside aria-label={`eBay Partner Network · ${copy.ad}`} style={{ position: "absolute", top: 96, right: `calc((100% - 1600px) / 2 - ${viewport.ebayRail.width + 16}px)`, width: viewport.ebayRail.width }}>
           <p style={{ margin: "0 0 0.35rem", fontSize: "0.75rem", textAlign: "center" }}>{copy.ad}</p>
           <iframe
             title={`eBay Partner Network · ${copy.ad}`}
             sandbox="allow-scripts"
-            srcDoc={ebayDocument(false, true)}
-            style={{ border: 0, colorScheme: "normal", width: 300, height: 600 }}
+            srcDoc={ebayDocument(false, viewport.ebayRail)}
+            style={{ border: 0, colorScheme: "normal", width: viewport.ebayRail.width, height: viewport.ebayRail.height }}
           />
         </aside>
       )}
