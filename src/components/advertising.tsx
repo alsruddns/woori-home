@@ -32,7 +32,6 @@ export function Advertising({ locale, format = "native" }: Props) {
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
         if (saved === "allow" || saved === "deny") setChoice(saved === "allow");
-        else setChoice(false);
       } catch {
         setChoice(false);
       }
