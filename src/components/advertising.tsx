@@ -1,16 +1,6 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { adConsentCopy, isAdConsentLocale } from "@/lib/ad-consent-copy";
-
-type AdsterraFormat = "native" | "320x50" | "160x600" | "300x250" | "728x90" | "responsive";
-type Props = { locale: string; format?: AdsterraFormat };
-const STORAGE_KEY = "woori.today.ad-consent.v1";
-const config: Record<Exclude<AdsterraFormat, "native" | "responsive">, { key: string; width: number; height: number }> = {
-  "320x50": { key: "5c99afad5b4fec7b886ae9536653820b", width: 320, height: 50 },
-  "160x600": { key: "7cd2af2a8c33a7b316e09ee9c24ae1b8", width: 160, height: 600 },
-  "300x250": { key: "8b049623042fa710bd2366b3e480ab44", width: 300, height: 250 },
-  "728x90": { key: "85bc52915ee337b4c16b98efeed7c609", width: 728, height: 90 },
+type Props = {
+  locale: string;
+  format?: "native" | "320x50" | "160x600" | "300x250" | "728x90" | "responsive";
 };
 
 function adsterraDocument(unit: { key: string; width: number; height: number }) {
