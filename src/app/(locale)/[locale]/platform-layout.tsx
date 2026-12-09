@@ -8,7 +8,7 @@ import { PlatformSidebar } from "./platform-sidebar";
 import { privacyContent } from "@/lib/privacy";
 import { termsContent } from "@/lib/terms";
 import ContactDialog from "./contact-dialog";
-import { Advertising } from "@/components/advertising";
+import { Advertising, AdvertisingLayout } from "@/components/advertising";
 
 export function PlatformLayout({ locale, children }: { locale: Locale; children: ReactNode }) {
   const copy = platformCopy[locale];
@@ -20,9 +20,9 @@ export function PlatformLayout({ locale, children }: { locale: Locale; children:
       <nav className="platform-family-nav" aria-label={copy.siteLabel}>{siteKeys.map((key) => <a key={key} href={familySiteHref(locale, key)} aria-current={key === "portal" ? "page" : undefined}>{family.sites[key]}</a>)}</nav>
       <PlatformControls locale={locale} />
     </header>
-    <div className="platform-frame">
+    <AdvertisingLayout locale={locale}><div className="platform-frame">
       <PlatformSidebar locale={locale} />
-      <main className="platform-main"><Advertising locale={locale} format="native" sideRails />{children}<footer className="platform-footer"><nav aria-label={copy.siteLabel}><Link href={`/${locale}/about`}>{copy.categories[7]}</Link><Link href={`/${locale}/privacy`}>{privacyContent[locale]!.title}</Link><Link href={`/${locale}/terms`}>{termsContent[locale]!.terms}</Link><ContactDialog locale={locale} /></nav></footer></main>
-    </div>
+      <main className="platform-main"><Advertising locale={locale} />{children}<footer className="platform-footer"><nav aria-label={copy.siteLabel}><Link href={`/${locale}/about`}>{copy.categories[7]}</Link><Link href={`/${locale}/privacy`}>{privacyContent[locale]!.title}</Link><Link href={`/${locale}/terms`}>{termsContent[locale]!.terms}</Link><ContactDialog locale={locale} /></nav></footer></main>
+    </div></AdvertisingLayout>
   </div>;
 }
