@@ -6,11 +6,12 @@ import { privacyContent } from "@/lib/privacy";
 import { termsContent } from "@/lib/terms";
 import ContactDialog from "./contact-dialog";
 import LanguageSelector from "./language-selector";
+import { Advertising } from "@/components/advertising";
 
 export default function PortalFooter({ locale }: { locale: Locale }) {
   const copy = messages[locale];
   const familyCopy = familySitesCopy[locale];
-  return <footer className="site-footer">
+  return <><Advertising locale={locale} format="native" /><footer className="site-footer">
     <div className="footer-main section-wrap">
       <div><a className="brand footer-brand" href={`/${locale}`} aria-label={familyContactCopy[locale].logoLabel}><Image className="brand-logo" src="/_assets/portal/woori-logo.png" alt="" width={419} height={99} /></a><p>{copy.footer}</p></div>
       <div className="footer-services">
@@ -27,5 +28,5 @@ export default function PortalFooter({ locale }: { locale: Locale }) {
       <span className="footer-languages">{locales.map((item, index) => <span key={item}>{index > 0 ? " · " : ""}{localeNames[item]}</span>)}</span>
       <span className="footer-domain">www.woori.today</span>
     </div>
-  </footer>;
+  </footer></>;
 }
