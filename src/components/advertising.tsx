@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { adConsentCopy, isAdConsentLocale } from "@/lib/ad-consent-copy";
 
@@ -39,9 +41,11 @@ const layoutCss = `
   .woori-ad-grid{margin-inline:auto;max-width:2048px;min-width:0}
   .woori-ad-center{min-width:0}
   .woori-ad-rails{display:grid;grid-template-columns:160px minmax(0,1fr) 300px;gap:16px;padding-inline:12px;align-items:start}
-  .woori-ad-rail{margin:24px 0 0;min-width:0}
+  .woori-ad-rail{position:sticky;top:88px;margin:24px 0 0;min-width:0;align-self:start;max-height:calc(100dvh - 104px);overflow:auto;scrollbar-width:thin}
   .woori-ad-top{display:grid;justify-items:center;gap:8px;margin:12px auto;max-width:960px;min-width:0}
   .woori-ad-top iframe,.woori-ad-rail iframe{display:block;max-width:100%;border:0;color-scheme:normal}
+  .woori-service-workspace{box-sizing:border-box;margin-inline:auto;width:100%;max-width:1600px;min-width:0}
+  @media(min-width:1200px){.woori-service-workspace{grid-template-columns:256px minmax(0,1fr);gap:28px}}
   @media print{.woori-ad-top,.woori-ad-rail{display:none!important}.woori-ad-grid{display:block!important;padding:0}}
 `;
 
@@ -91,9 +95,33 @@ export function AdvertisingLayout({ locale, children }: { locale: string; childr
 
 export function Advertising({ locale }: { locale: string }) {
   const copy = isAdConsentLocale(locale) ? adConsentCopy[locale] : null;
+  const anchor = useRef<HTMLSpanElement>(null);
   const area = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const [target, setTarget] = useState<HTMLElement | null>(null);
   const [width, setWidth] = useState(0);
   const [mobile, setMobile] = useState(false);
+
+  useEffect(() => {
+    const seed = anchor.current;
+    if (!seed) return;
+    const scope = seed.closest("main") ?? seed.parentElement?.closest(".woori-ad-center") ?? seed.parentElement;
+    if (!scope) return;
+    const host = document.createElement("div");
+    const place = () => {
+      const heading = scope.querySelector("h1");
+      if (!heading) return;
+      const description = heading.nextElementSibling;
+      const intro = description?.matches("p") ? description : heading;
+      const end = intro.nextElementSibling?.matches("p") ? intro.nextElementSibling : intro;
+      if (end.nextElementSibling !== host) end.after(host);
+      setTarget(host);
+    };
+    place();
+    const observer = new MutationObserver(place);
+    observer.observe(scope, { childList: true, subtree: true });
+    return () => { observer.disconnect(); host.remove(); };
+  }, [pathname, copy]);
 
   useEffect(() => {
     if (!area.current) return;
@@ -103,23 +131,36 @@ export function Advertising({ locale }: { locale: string }) {
     });
     observer.observe(area.current);
     return () => observer.disconnect();
-  }, [copy]);
+  }, [copy, target]);
 
   if (!copy) return null;
   const compact = width < 900;
 
+  const ebayWidth = compact ? 300 : 900;
+  const ebayHeight = compact ? 250 : 220;
+  const adScale = Math.min(1, width / ebayWidth);
+  const mobileScale = Math.min(1, width / mobileAdsterra.width);
+
   return (
-    <aside ref={area} className="woori-ad-top" aria-label={copy.ad}>
-      <style>{layoutCss}</style>
-      {width > 0 && (
-        <>
-          <p style={{ margin: 0, fontSize: "0.75rem" }}>{copy.ad}</p>
-          <iframe title={`eBay Partner Network · ${copy.ad}`} sandbox="allow-scripts" srcDoc={ebayDocument(compact)} width={compact ? 300 : 900} height={compact ? 250 : 220} />
-          {mobile && (
-            <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts" srcDoc={adsterraDocument(mobileAdsterra)} width={mobileAdsterra.width} height={mobileAdsterra.height} />
+    <>
+      <span ref={anchor} hidden />
+      {target && createPortal(
+        <aside ref={area} className="woori-ad-top" aria-label={copy.ad}>
+          <style>{layoutCss}</style>
+          {width > 0 && (
+            <>
+              <p style={{ margin: 0, fontSize: "0.75rem" }}>{copy.ad}</p>
+              <div style={{ width: ebayWidth * adScale, height: ebayHeight * adScale, overflow: "hidden" }}>
+                <iframe title={`eBay Partner Network · ${copy.ad}`} sandbox="allow-scripts" srcDoc={ebayDocument(compact)} width={ebayWidth} height={ebayHeight} style={{ maxWidth: "none", transform: `scale(${adScale})`, transformOrigin: "top left" }} />
+              </div>
+              {mobile && (
+                <div style={{ width: mobileAdsterra.width * mobileScale, height: mobileAdsterra.height * mobileScale, overflow: "hidden" }}>
+                  <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts" srcDoc={adsterraDocument(mobileAdsterra)} width={mobileAdsterra.width} height={mobileAdsterra.height} style={{ maxWidth: "none", transform: `scale(${mobileScale})`, transformOrigin: "top left" }} />
+                </div>
+              )}
+            </>
           )}
-        </>
-      )}
-    </aside>
+        </aside>, target)}
+    </>
   );
 }
