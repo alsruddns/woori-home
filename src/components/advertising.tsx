@@ -14,7 +14,7 @@ const frameHead = `<meta charset="utf-8">
 
 function adsterraDocument(unit: { key: string; width: number; height: number }) {
   const options = { ...unit, format: "iframe", params: {} };
-  return `<!doctype html><html><head>${frameHead}</head><body>
+  return `<!doctype html><html><head>${frameHead}<base target="_blank"></head><body>
     <script>window.atOptions = ${JSON.stringify(options)};</script>
     <script data-cfasync="false" src="https://bauval.org/22/${unit.key}"></script>
   </body></html>`;
@@ -78,7 +78,7 @@ export function AdvertisingLayout({ locale, children }: { locale: string; childr
       <style>{layoutCss}</style>
       {showRails && copy && (
         <aside className="woori-ad-rail" aria-label={copy.ad}>
-          <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts" srcDoc={adsterraDocument(sideAdsterra)} width={160} height={300} />
+          <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts allow-popups" srcDoc={adsterraDocument(sideAdsterra)} width={160} height={300} />
         </aside>
       )}
       <div className="woori-ad-center">{children}</div>
@@ -153,7 +153,7 @@ export function Advertising({ locale }: { locale: string }) {
               </div>
               {mobile && (
                 <div style={{ width: mobileAdsterra.width * mobileScale, height: mobileAdsterra.height * mobileScale, overflow: "hidden" }}>
-                  <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts" srcDoc={adsterraDocument(mobileAdsterra)} width={mobileAdsterra.width} height={mobileAdsterra.height} style={{ maxWidth: "none", transform: `scale(${mobileScale})`, transformOrigin: "top left" }} />
+                  <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts allow-popups" srcDoc={adsterraDocument(mobileAdsterra)} width={mobileAdsterra.width} height={mobileAdsterra.height} style={{ maxWidth: "none", transform: `scale(${mobileScale})`, transformOrigin: "top left" }} />
                 </div>
               )}
             </>

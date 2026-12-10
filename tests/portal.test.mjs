@@ -491,8 +491,9 @@ test("localized privacy pages have canonical, hreflang, and provider privacy lin
 
 test("shared analytics retains GA4 while network tags run in isolated frames", () => {
   assert.doesNotMatch(analytics, /adsbygoogle|google-adsense/);
-  assert.equal((advertising.match(/sandbox="allow-scripts"/g) ?? []).length, 4);
-  assert.doesNotMatch(advertising, /allow-top-navigation|allow-popups|document\.body\.appendChild/);
+  assert.equal((advertising.match(/sandbox="allow-scripts"/g) ?? []).length, 2);
+  assert.equal((advertising.match(/sandbox="allow-scripts allow-popups"/g) ?? []).length, 2);
+  assert.doesNotMatch(advertising, /allow-top-navigation|allow-popups-to-escape-sandbox|document\.body\.appendChild/);
   assert.match(advertising, /epnt\.ebay\.com/);
   assert.match(advertising, /bauval\.org/);
   assert.equal((layout.match(/<Analytics\s*\/>/g) ?? []).length, 1);
