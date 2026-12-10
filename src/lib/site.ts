@@ -37,6 +37,10 @@ export const localeConfig = [
 export const locales = localeConfig.map((item) => item.route);
 export type Locale = (typeof localeConfig)[number]["route"];
 export const isLocale = (value: string): value is Locale => locales.some((locale) => locale === value);
+export const publishedLocales = ["ko", "en", "zh", "ja", "th"] as const satisfies readonly Locale[];
+export type PublishedLocale = (typeof publishedLocales)[number];
+export const isPublishedLocale = (value: string): value is PublishedLocale => (publishedLocales as readonly string[]).includes(value);
+export const publishedLocaleConfig = localeConfig.filter((item) => isPublishedLocale(item.route));
 export const localeNames = Object.fromEntries(localeConfig.map((item) => [item.route, item.nativeName])) as Record<Locale, string>;
 export const newTabLabels: Record<Locale, string> = {
   ko: "새 탭에서 열립니다", en: "opens in a new tab", ja: "新しいタブで開きます", zh: "在新标签页中打开",
@@ -208,13 +212,13 @@ export const messages = {
 } as const;
 
 export type Messages = (typeof messages)[Locale];
-export const alternatesForLocales = (path = "", selectedLocales: readonly Locale[] = locales, defaultLocale: Locale = "en") => ({
+export const alternatesForLocales = (path = "", selectedLocales: readonly Locale[] = publishedLocales, defaultLocale: Locale = "en") => ({
   languages: {
     ...Object.fromEntries(selectedLocales.map((locale) => [hreflangFor(locale), `${origin}/${locale}${path}`])),
     "x-default": `${origin}/${defaultLocale}${path}`,
   },
 });
-export const alternates = (path = "") => alternatesForLocales(path, locales, "ko");
+export const alternates = (path = "") => alternatesForLocales(path, publishedLocales, "ko");
 
 const calculatorEntries = [
   { slug: "compound-interest", category: "finance", names: { ko: "복리 계산기", en: "Compound interest", ja: "複利計算", zh: "复利计算器" } },

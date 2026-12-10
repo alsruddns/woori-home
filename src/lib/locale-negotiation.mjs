@@ -1,4 +1,4 @@
-const supported = ["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"];
+const supported = ["ko", "en", "zh", "ja", "th"];
 
 export function negotiateLocale(acceptLanguage, fallback = "ko") {
   const choices = String(acceptLanguage ?? "").split(",").map((entry, index) => {
@@ -8,9 +8,7 @@ export function negotiateLocale(acceptLanguage, fallback = "ko") {
   }).filter((item) => item.tag && item.q > 0).sort((a, b) => b.q - a.q || a.index - b.index);
   for (const { tag } of choices) {
     const normalized = tag.replaceAll("_", "-");
-    if (normalized === "zh-tw" || normalized === "zh-hant" || normalized.startsWith("zh-hk") || normalized.startsWith("zh-mo")) return "zh-tw";
-    if (normalized === "zh-cn" || normalized === "zh-sg" || normalized === "zh-hans") return "zh";
-    if (normalized === "pt-br" || normalized.startsWith("pt-br-")) return "pt-br";
+    if (normalized.startsWith("zh")) return "zh";
     const base = normalized.split("-")[0];
     if (supported.includes(base)) return base;
   }

@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { localeConfig, type Locale } from "@/lib/site";
+import { localeConfig, publishedLocaleConfig, type Locale } from "@/lib/site";
 import { platformCopy } from "@/lib/data-platform/locales";
 import { enabledFamilySiteKeys, familySiteHref, familySitesCopy } from "@/lib/family-sites";
 import { categoryNavigation } from "@/lib/data-platform/category-navigation";
@@ -41,7 +41,7 @@ export function PlatformControls({ locale }: { locale: Locale }) {
         document.cookie = `woori-locale=${event.target.value}; Path=/; Max-Age=31536000; SameSite=Lax`;
         router.push(`/${event.target.value}${current ? `/${current}` : ""}`);
       }}>
-        {localeConfig.map((item) => <option key={item.route} value={item.route}>{item.nativeName}</option>)}
+        {publishedLocaleConfig.map((item) => <option key={item.route} value={item.route}>{item.nativeName}</option>)}
       </select>
     </label>
     <button className="platform-theme-toggle" onClick={toggleTheme} type="button" aria-label={theme === "dark" ? copy.themeLight : copy.themeDark}>{theme === "dark" ? copy.themeLight : copy.themeDark}</button>

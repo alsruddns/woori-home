@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { localeNames, locales, messages, type Locale } from "@/lib/site";
+import { localeNames, publishedLocales, messages, type Locale } from "@/lib/site";
 import { familyContactCopy } from "@/lib/family-contact";
 import { enabledFamilySiteKeys, familySiteHref, familySitesCopy } from "@/lib/family-sites";
 import { privacyContent } from "@/lib/privacy";
@@ -25,7 +25,7 @@ export default function PortalFooter({ locale }: { locale: Locale }) {
     <div className="footer-bottom section-wrap">
       <span>© {new Date().getFullYear()} WOORI.TODAY</span>
       <LanguageSelector locale={locale} />
-      <span className="footer-languages">{locales.map((item, index) => <span key={item}>{index > 0 ? " · " : ""}{localeNames[item]}</span>)}</span>
+      <span className="footer-languages">{publishedLocales.map((item, index) => <span key={item}>{index > 0 ? " · " : ""}{localeNames[item]}</span>)}</span>
       <span className="footer-domain">www.woori.today</span>
     </div>
   </footer></>;
