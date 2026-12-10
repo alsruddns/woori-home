@@ -489,12 +489,11 @@ test("localized privacy pages have canonical, hreflang, and provider privacy lin
   assert.match(adConsentCopy, /eBay Partner Network/);
 });
 
-test("ad network frames stay isolated while user-initiated navigation works", () => {
+test("ad network frames allow provider navigation and desktop side ads", () => {
   assert.doesNotMatch(analytics, /adsbygoogle|google-adsense/);
-  const navigableAdFrames = advertising.match(/sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"/g) ?? [];
-  assert.equal(navigableAdFrames.length, 4);
+  assert.doesNotMatch(advertising, /\bsandbox=/);
   assert.match(advertising, /min-width: 1200px/);
-  assert.doesNotMatch(advertising, /sandbox="allow-scripts"|document\.body\.appendChild/);
+  assert.doesNotMatch(advertising, /document\.body\.appendChild/);
   assert.match(advertising, /epnt\.ebay\.com/);
   assert.match(advertising, /bauval\.org/);
   assert.equal((layout.match(/<Analytics\s*\/>/g) ?? []).length, 1);
