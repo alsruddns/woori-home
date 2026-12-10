@@ -14,7 +14,7 @@ const frameHead = `<meta charset="utf-8">
 
 function adsterraDocument(unit: { key: string; width: number; height: number }) {
   const options = { ...unit, format: "iframe", params: {} };
-  return `<!doctype html><html><head>${frameHead}</head><body>
+  return `<!doctype html><html><head>${frameHead}<base target="_blank"></head><body>
     <script>window.atOptions = ${JSON.stringify(options)};</script>
     <script data-cfasync="false" src="https://bauval.org/22/${unit.key}"></script>
   </body></html>`;
@@ -54,7 +54,7 @@ export function AdvertisingLayout({ locale, children }: { locale: string; childr
 
   useEffect(() => {
     if (!copy) return;
-    const desktop = window.matchMedia("(min-width: 1440px)");
+    const desktop = window.matchMedia("(min-width: 1200px)");
     const wide = window.matchMedia("(min-width: 1800px)");
     const extra = window.matchMedia("(min-width: 2100px)");
     const update = () => setSideBanner(!desktop.matches ? null : extra.matches
@@ -78,14 +78,14 @@ export function AdvertisingLayout({ locale, children }: { locale: string; childr
       <style>{layoutCss}</style>
       {showRails && copy && (
         <aside className="woori-ad-rail" aria-label={copy.ad}>
-          <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts" srcDoc={adsterraDocument(sideAdsterra)} width={160} height={300} />
+          <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcDoc={adsterraDocument(sideAdsterra)} width={160} height={300} />
         </aside>
       )}
       <div className="woori-ad-center">{children}</div>
       {showRails && copy && sideBanner && (
         <aside className="woori-ad-rail" aria-label={copy.ad}>
           <p style={{ margin: "0 0 0.35rem", fontSize: "0.75rem", textAlign: "center" }}>{copy.ad}</p>
-          <iframe title={`eBay Partner Network · ${copy.ad}`} sandbox="allow-scripts" srcDoc={ebayDocument(false, sideBanner)} width={sideBanner.width} height={sideBanner.height} />
+          <iframe title={`eBay Partner Network · ${copy.ad}`} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcDoc={ebayDocument(false, sideBanner)} width={sideBanner.width} height={sideBanner.height} />
         </aside>
       )}
     </div>
@@ -149,11 +149,11 @@ export function Advertising({ locale }: { locale: string }) {
             <>
               <p style={{ margin: 0, fontSize: "0.75rem" }}>{copy.ad}</p>
               <div style={{ width: ebayWidth * adScale, height: ebayHeight * adScale, overflow: "hidden" }}>
-                <iframe title={`eBay Partner Network · ${copy.ad}`} sandbox="allow-scripts" srcDoc={ebayDocument(compact)} width={ebayWidth} height={ebayHeight} style={{ maxWidth: "none", transform: `scale(${adScale})`, transformOrigin: "top left" }} />
+                <iframe title={`eBay Partner Network · ${copy.ad}`} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcDoc={ebayDocument(compact)} width={ebayWidth} height={ebayHeight} style={{ maxWidth: "none", transform: `scale(${adScale})`, transformOrigin: "top left" }} />
               </div>
               {mobile && (
                 <div style={{ width: mobileAdsterra.width * mobileScale, height: mobileAdsterra.height * mobileScale, overflow: "hidden" }}>
-                  <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts" srcDoc={adsterraDocument(mobileAdsterra)} width={mobileAdsterra.width} height={mobileAdsterra.height} style={{ maxWidth: "none", transform: `scale(${mobileScale})`, transformOrigin: "top left" }} />
+                  <iframe title={`Adsterra · ${copy.ad}`} sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcDoc={adsterraDocument(mobileAdsterra)} width={mobileAdsterra.width} height={mobileAdsterra.height} style={{ maxWidth: "none", transform: `scale(${mobileScale})`, transformOrigin: "top left" }} />
                 </div>
               )}
             </>
