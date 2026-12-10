@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Analytics from "../../analytics";
-import { alternates, isLocale, locales, messages, ogLocaleFor, origin, localeConfig } from "@/lib/site";
+import { alternates, isPublishedLocale, publishedLocales, messages, ogLocaleFor, origin, localeConfig } from "@/lib/site";
 import "../../globals.css";
 
 export function generateStaticParams() {
-  return locales.map((locale) => ({ locale }));
+  return publishedLocales.map((locale) => ({ locale }));
 }
+
+export const dynamicParams = false;
 
 export async function generateMetadata({
   params,
@@ -14,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  if (!isPublishedLocale(locale)) notFound();
   const content = messages[locale];
   const canonical = `${origin}/${locale}`;
   return {
@@ -62,7 +64,7 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  if (!isPublishedLocale(locale)) notFound();
   return (
     <html lang={localeConfig.find((item) => item.route === locale)!.hreflang} data-theme="dark" suppressHydrationWarning>
       <body>

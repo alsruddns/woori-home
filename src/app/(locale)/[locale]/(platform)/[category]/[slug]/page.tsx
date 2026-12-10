@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { alternatesForLocales, isLocale, locales, origin } from "@/lib/site";
+import { alternatesForLocales, isLocale, publishedLocales, origin } from "@/lib/site";
 import { indicators } from "@/lib/data-platform/registry";
 import { platformCopy } from "@/lib/data-platform/locales";
 import { IndicatorPage } from "../../../world-data";
@@ -17,10 +17,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const label = indicator.label[locale] ?? indicator.label.en;
   const description = indicator.definition[locale] ?? platformCopy[locale].sourceNote;
   const path = `/${category}/${slug}`; const url = `${origin}/${locale}${path}`;
-  const indexableLocales = locales.filter((candidate) => Boolean(indicator.definition[candidate] && indicator.interpretation[candidate]));
-  const localized = indexableLocales.includes(locale);
+  const indexableLocales = publishedLocales.filter((candidate) => Boolean(indicator.definition[candidate] && indicator.interpretation[candidate]));
+  const localized = indexableLocales.some((candidate) => candidate === locale);
   const preferredDefault = indicator.id === "electricity-access" ? "ko" : "en";
-  const defaultLocale = indexableLocales.includes(preferredDefault) ? preferredDefault : indexableLocales[0] ?? "en";
+  const defaultLocale = indexableLocales.some((candidate) => candidate === preferredDefault) ? preferredDefault : indexableLocales[0] ?? "en";
   return { title: `${label}`, description, robots: { index: localized, follow: true }, alternates: { canonical: url, ...(localized ? { languages: alternatesForLocales(path, indexableLocales, defaultLocale).languages } : {}) }, openGraph: { type: "article", siteName: "WOORI.TODAY", title: `${label}`, description, url }, twitter: { card: "summary", title: `${label}`, description } };
 }
 

@@ -44,7 +44,7 @@ test("guide pages search headings and body text, publish only reviewed language 
   assert.match(detail, /guide\.sources\[locale\]/);
   assert.match(detail, /source\.rightsNote/);
   assert.match(detail, /publishedLocale \? alternatesForLocales/);
-  assert.match(sitemap, /guideLocales\.flatMap/);
+  assert.match(sitemap, /guideLocales\.filter\(\(locale\) => publishedLocales\.includes\(locale\)\)\.flatMap/);
   assert.match(sitemap, /guidePaths/);
   assert.match(related, /locale !== "ko" && locale !== "en"/);
 });

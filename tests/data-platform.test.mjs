@@ -145,8 +145,8 @@ test("country detail routes cover observed countries while comparisons support 5
   assert.match(route, /dynamicParams = true/);
   assert.match(route, /generateStaticParams/);
   assert.match(route, /notFound\(\)/);
-  assert.doesNotMatch(localeLayout, /dynamicParams = false/);
-  assert.match(localeLayout, /if \(!isLocale\(locale\)\) notFound\(\)/);
+  assert.match(localeLayout, /dynamicParams = false/);
+  assert.match(localeLayout, /if \(!isPublishedLocale\(locale\)\) notFound\(\)/);
 });
 
 test("country comparison defaults to three countries, caps selections at five, and keeps source routing", async () => {

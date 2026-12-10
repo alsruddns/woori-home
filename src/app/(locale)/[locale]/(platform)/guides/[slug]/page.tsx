@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { alternatesForLocales, isLocale, origin } from "@/lib/site";
+import { alternatesForLocales, isLocale, origin, publishedLocales } from "@/lib/site";
 import { getGuide, guideLocales, guideUiCopy, guides, isGuideLocale } from "@/lib/data-platform/guides";
 
-export function generateStaticParams() { return guides.flatMap((guide) => ["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"].map((locale) => ({ locale, slug: guide.slug }))); }
+export function generateStaticParams() { return guides.flatMap((guide) => publishedLocales.map((locale) => ({ locale, slug: guide.slug }))); }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale: localeValue, slug } = await params;

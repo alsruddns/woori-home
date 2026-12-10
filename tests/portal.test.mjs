@@ -70,7 +70,7 @@ test("portal defines all supported locales and localized home content", () => {
   for (const locale of ["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"]) assert.ok(site.includes(`route: "${locale}"`), `missing locale config: ${locale}`);
   for (const locale of ["ko", "en", "ja", "zh"]) assert.match(site, new RegExp(`\\b${locale}: \\{`));
   for (const locale of ["es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"]) assert.ok(translations.includes(`${locale}: {`) || translations.includes(`"${locale}": {`), `missing home translation: ${locale}`);
-  assert.match(layout, /if \(!isLocale\(locale\)\) notFound\(\)/);
+  assert.match(layout, /if \(!isPublishedLocale\(locale\)\) notFound\(\)/);
 });
 
 test("all locale dictionaries, legal pages, and service names are complete without English fallbacks", () => {
@@ -106,11 +106,11 @@ test("all locale dictionaries, legal pages, and service names are complete witho
 
 test("sitemap and hreflang include only indexable indicator locales", async () => {
   const publicPaths = [...new Set([...siteData.publicPortalPaths, ...siteData.publicDataPaths])];
-  const entries = siteData.locales.flatMap((locale) => publicPaths.map((path) => ({ url: `${siteData.origin}/${locale}${path}`, languages: siteData.alternates(path).languages })));
-  assert.equal(entries.length, 26 * publicPaths.length);
+  const entries = siteData.publishedLocales.flatMap((locale) => publicPaths.map((path) => ({ url: `${siteData.origin}/${locale}${path}`, languages: siteData.alternates(path).languages })));
+  assert.equal(entries.length, 5 * publicPaths.length);
   assert.equal(new Set(entries.map((entry) => entry.url)).size, entries.length);
   for (const entry of entries) {
-    assert.equal(Object.keys(entry.languages).length, 27);
+    assert.equal(Object.keys(entry.languages).length, 6);
     assert.equal(entry.languages["x-default"], entry.url.replace(/^https:\/\/www\.woori\.today\/(?:[^/]+)(.*)$/, "https://www.woori.today/ko$1"));
   }
   assert.equal(indicators.length, 11);
@@ -130,7 +130,7 @@ test("sitemap and hreflang include only indexable indicator locales", async () =
     readFile(new URL("../src/app/(locale)/[locale]/(platform)/[category]/[slug]/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/app/(locale)/[locale]/(platform)/world/[slug]/page.tsx", import.meta.url), "utf8"),
   ]);
-  assert.match(categoryRoute, /indexableLocales = locales\.filter/);
+  assert.match(categoryRoute, /indexableLocales = publishedLocales\.filter/);
   assert.match(categoryRoute, /localized \? \{ languages:/);
   assert.match(worldIndicatorRoute, /alternatesForLocales\(path, \["ko", "en"\], "ko"\)/);
   assert.match(worldIndicatorRoute, /indexable \? \{ languages:/);
@@ -190,7 +190,7 @@ test("language selection preserves each supported page path", async () => {
   const selector = require("node:fs").readFileSync(new URL("../src/app/(locale)/[locale]/language-selector.tsx", import.meta.url), "utf8");
   assert.match(selector, /aria-label=\{uiLabels\[locale\]\.language\}/);
   assert.match(selector, /value=\{locale\}/);
-  assert.match(selector, /locales\.map/);
+  assert.match(selector, /publishedLocales\.map/);
   const styles = await readFile(new URL("../src/app/globals.css", import.meta.url), "utf8");
   assert.match(styles, /\.language-select\{min-width:160px/);
   assert.match(styles, /\.header-controls \.language-select\{width:auto;min-width:0!important/);
@@ -471,7 +471,7 @@ test("portal sitemap contains locale home and privacy pages with matching altern
   assert.match(sitemap, /publicPaths\.map/);
   assert.match(sitemap, /publicPortalPaths/);
   assert.match(sitemap, /publicDataPaths/);
-  assert.match(sitemap, /locales\.flatMap/);
+  assert.match(sitemap, /publishedLocales\.flatMap/);
   assert.match(sitemap, /flatMap/);
   assert.match(sitemap, /"\/markets", "\/stocks", "\/crypto", "\/gold", "\/commodities"/);
   assert.doesNotMatch(sitemap, /money|calculators|tools|docs|quiz/);
